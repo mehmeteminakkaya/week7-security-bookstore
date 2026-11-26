@@ -1,4 +1,13 @@
-# Starter — Vulnerable Bookstore
+# Week 7 — Vulnerable Bookstore, scanned and fixed
+
+> **Submission:** see [`writeup.md`](writeup.md). The planted issues below have been fixed
+> on `main`, one commit per fix; the original starter is the first commit (`git log`).
+> Scanner output before/after is in [`scans/`](scans/), prompt-injection runs in [`docs/`](docs/).
+
+---
+
+## Original starter README
+
 
 ⚠️ **This app contains INTENTIONAL vulnerabilities** for the scan-and-fix exercise.
 Do **not** deploy it or reuse this code in real projects. The planted issues are listed
