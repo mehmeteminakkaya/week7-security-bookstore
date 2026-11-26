@@ -133,3 +133,13 @@ def test_markup_is_stripped_from_model_output(monkeypatch):
     _capture_llm_call(monkeypatch, '{"summary": "Good book <img src=x onerror=alert(1)>"}')
     r = client.post("/summarize-review", json={"text": "good"})
     assert r.json() == {"summary": "Good book"}
+
+
+def test_llm_errors_do_not_leak_internal_details(monkeypatch):
+    def boom(*a, **k):
+        raise main.requests.ConnectionError("http://localhost:11434/api/generate refused")
+
+    monkeypatch.setattr(main.requests, "post", boom)
+    r = client.post("/summarize-review", json={"text": "good"})
+    assert r.status_code == 503
+    assert r.json() == {"detail": "LLM unavailable"}

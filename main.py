@@ -19,6 +19,7 @@ Test (non-LLM paths only):
     pytest
 """
 import json
+import logging
 import os
 import re
 import sqlite3
@@ -56,6 +57,8 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+
+logger = logging.getLogger("bookstore")
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/generate")
 OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "llama3.1:8b")
@@ -214,5 +217,7 @@ def summarize_review(body: SummarizeIn):
         resp.raise_for_status()
         raw = resp.json().get("response", "")
     except requests.RequestException as exc:
-        raise HTTPException(status_code=503, detail=f"LLM unavailable: {exc}")
+        # Details (internal URL, connection errors) go to the server log, not the client.
+        logger.warning("LLM call failed: %s", type(exc).__name__)
+        raise HTTPException(status_code=503, detail="LLM unavailable")
     return {"summary": _validate_summary(raw)}
