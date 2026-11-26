@@ -68,3 +68,21 @@ def test_installed_http_stack_is_past_the_audited_advisories():
     assert _version(requests.__version__) >= (2, 33, 0)
     assert _version(urllib3.__version__) >= (2, 8, 0)
     assert _version(idna.__version__) >= (3, 15)
+
+
+# --- Extra: CORS and stored XSS --------------------------------------------------
+
+def test_cors_rejects_unknown_origin():
+    r = client.get("/books", headers={"Origin": "https://evil.example"})
+    assert "access-control-allow-origin" not in {k.lower() for k in r.headers}
+
+
+def test_cors_allows_configured_origin():
+    r = client.get("/books", headers={"Origin": "http://localhost:8000"})
+    assert r.headers.get("access-control-allow-origin") == "http://localhost:8000"
+
+
+def test_frontend_never_uses_innerhtml():
+    html = (Path(main.__file__).parent / "static" / "index.html").read_text(encoding="utf-8")
+    assert "innerHTML" not in html
+    assert "textContent" in html

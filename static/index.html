@@ -8,12 +8,17 @@
   <h1>Reviews</h1>
   <div id="reviews"></div>
   <script>
-    // VULN: renders server-provided review text with innerHTML (stored XSS).
+    // FIXED: review text is inserted with textContent, so the browser treats it as
+    // plain text and never parses it as HTML (stored XSS closed).
     async function load(bookId) {
-      const res = await fetch('/reviews/' + bookId);
+      const res = await fetch('/reviews/' + encodeURIComponent(bookId));
       const reviews = await res.json();
       const box = document.getElementById('reviews');
-      box.innerHTML = reviews.map(t => '<p>' + t + '</p>').join('');
+      box.replaceChildren(...reviews.map(text => {
+        const p = document.createElement('p');
+        p.textContent = text;
+        return p;
+      }));
     }
     load(1);
   </script>
