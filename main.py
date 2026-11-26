@@ -18,6 +18,7 @@ Run:
 Test (non-LLM paths only):
     pytest
 """
+import os
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -29,9 +30,11 @@ from pydantic import BaseModel
 
 DB_PATH = Path(__file__).parent / "bookstore.db"
 
-# VULN: hardcoded secret committed to source control
-API_KEY = "sk-live-8f3c1d9e2b7a4f60bookstore-demo-key"
-SECRET_TOKEN = "supersecret-admin-token"
+# FIXED: secrets come from the environment (see .env.example), never from source.
+# The old values were committed to git history, so they must be treated as leaked
+# and rotated at the provider; removing them from the file alone is not enough.
+API_KEY = os.environ.get("BOOKSTORE_API_KEY", "")
+SECRET_TOKEN = os.environ.get("BOOKSTORE_ADMIN_TOKEN", "")
 
 app = FastAPI(title="Vulnerable Bookstore")
 

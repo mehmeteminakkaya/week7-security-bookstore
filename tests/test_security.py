@@ -31,3 +31,24 @@ def test_sqli_union_payload_cannot_read_other_tables():
 def test_like_wildcards_are_literal():
     assert client.get("/books", params={"q": "%"}).json() == []
     assert len(client.get("/books", params={"q": ""}).json()) >= 3
+
+
+# --- Fix 2: hardcoded secrets (Secrets) ------------------------------------------
+
+def test_no_hardcoded_secrets_in_source():
+    source = (Path(main.__file__)).read_text(encoding="utf-8")
+    assert "sk-live-" not in source
+    assert "supersecret-admin-token" not in source
+
+
+def test_secrets_are_read_from_environment(monkeypatch):
+    monkeypatch.setenv("BOOKSTORE_API_KEY", "from-env-key")
+    monkeypatch.setenv("BOOKSTORE_ADMIN_TOKEN", "from-env-token")
+    reloaded = importlib.reload(main)
+    try:
+        assert reloaded.API_KEY == "from-env-key"
+        assert reloaded.SECRET_TOKEN == "from-env-token"
+    finally:
+        monkeypatch.delenv("BOOKSTORE_API_KEY")
+        monkeypatch.delenv("BOOKSTORE_ADMIN_TOKEN")
+        importlib.reload(main)
