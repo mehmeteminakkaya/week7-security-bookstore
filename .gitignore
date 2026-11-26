@@ -1,0 +1,6 @@
+.venv/
+.venv-semgrep/
+__pycache__/
+.pytest_cache/
+bookstore.db
+.env

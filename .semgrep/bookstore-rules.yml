@@ -1,0 +1,33 @@
+rules:
+  - id: hardcoded-api-key-or-token
+    message: >-
+      Hardcoded credential assigned to a module-level name. Secrets in source control
+      leak through git history, forks and logs. Load it from the environment instead.
+    severity: ERROR
+    languages: [python]
+    metadata:
+      category: security
+      subcategory: [secrets]
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+    patterns:
+      - pattern: $NAME = "$VALUE"
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i).*(api_?key|secret|token|password).*
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: .{8,}
+
+  - id: dom-innerhtml-from-fetched-data
+    message: >-
+      Data is written into the DOM with innerHTML. If any part comes from the server
+      or the user (e.g. stored reviews), this is an XSS sink. Use textContent instead.
+    severity: ERROR
+    languages: [generic]
+    paths:
+      include: ["*.html", "*.js"]
+    metadata:
+      category: security
+      subcategory: [xss]
+      cwe: "CWE-79: Cross-site Scripting"
+    pattern: $EL.innerHTML = ...

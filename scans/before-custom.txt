@@ -1,0 +1,23 @@
+                   
+                   
+┌─────────────────┐
+│ 3 Code Findings │
+└─────────────────┘
+                          
+  [36m[22m[24m  main.py[0m
+   ❯❯❱ semgrep.hardcoded-api-key-or-token
+          [31m[1m[24m❰❰ Blocking ❱❱[0m
+          Hardcoded credential assigned to a module-level name. Secrets in source control leak through git
+          history, forks and logs. Load it from the environment instead.                                  
+                                                                                                          
+           33┆ API_KEY = "sk-live-8f3c1d9e2b7a4f60bookstore-demo-key"
+            ⋮┆----------------------------------------
+           34┆ SECRET_TOKEN = "supersecret-admin-token"
+                                    
+  [36m[22m[24m  static\index.html[0m
+   ❯❯❱ semgrep.dom-innerhtml-from-fetched-data
+          [31m[1m[24m❰❰ Blocking ❱❱[0m
+          Data is written into the DOM with innerHTML. If any part comes from the server or the user (e.g.
+          stored reviews), this is an XSS sink. Use textContent instead.                                  
+                                                                                                          
+           16┆ box.innerHTML = reviews.map(t => '<p>' + t + '</p>').join('');
