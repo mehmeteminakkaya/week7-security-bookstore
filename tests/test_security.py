@@ -52,3 +52,19 @@ def test_secrets_are_read_from_environment(monkeypatch):
         monkeypatch.delenv("BOOKSTORE_API_KEY")
         monkeypatch.delenv("BOOKSTORE_ADMIN_TOKEN")
         importlib.reload(main)
+
+
+# --- Fix 3: vulnerable dependency (SCA) ------------------------------------------
+
+def _version(text):
+    return tuple(int(p) for p in text.split(".")[:3])
+
+
+def test_installed_http_stack_is_past_the_audited_advisories():
+    import idna
+    import requests
+    import urllib3
+
+    assert _version(requests.__version__) >= (2, 33, 0)
+    assert _version(urllib3.__version__) >= (2, 8, 0)
+    assert _version(idna.__version__) >= (3, 15)
